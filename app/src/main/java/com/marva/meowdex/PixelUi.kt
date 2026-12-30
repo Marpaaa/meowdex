@@ -19,8 +19,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -125,7 +126,7 @@ fun BarXp(progres: Float, modifier: Modifier = Modifier) {
 @Composable
 fun SpriteKucing(modifier: Modifier = Modifier) {
     Image(
-        painter = painterResource(R.drawable.kucing_maskot),
+        bitmap = ImageBitmap.imageResource(R.drawable.kucing_maskot),
         contentDescription = "MeowDex mascot cat",
         contentScale = ContentScale.Fit,
         filterQuality = FilterQuality.None,
