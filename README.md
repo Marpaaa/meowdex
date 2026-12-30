@@ -1,0 +1,84 @@
+# MeowDex — Quest Kucing Pixel
+
+Game Android bertema pixel retro: keluar rumah, selesaikan quest harian
+**foto 3 kucing**, dan kumpulkan kartu koleksinya ala Pokedex.
+
+- Kamera + **ML Kit Image Labeling** (offline) memastikan foto benar-benar kucing.
+  Bukan kucing = tidak dihitung, ada pesan pixel-nya.
+- Sesudah terdeteksi kucing, foto terkompresi dikirim ke **Cloudflare Worker**
+  yang bertanya ke **Gemini Flash-Lite** (tier gratis): dugaan ras, ciri, sifat,
+  fakta, dan kelangkaan ala game (Umum/Langka/Epik/Legendaris).
+- Kartu koleksi muncul dengan animasi "TERTANGKAP!", tersimpan di Room
+  (foto, tanggal, info, XP). Ada halaman Koleksi, detail kartu,
+  XP + level + streak hari, dan bonus XP saat quest selesai.
+- Worker belum diatur / offline / kuota gratis habis? Kartu fallback
+  "Kucing Domestik" tetap tersimpan dan quest tetap dihitung.
+- Tema pixel Game Boy: palet hijau krem, kotak dialog berbingkai ganda,
+  tombol kotak, sprite kucing digambar dengan kode. Tanpa aset berhak cipta.
+
+Semua gratis: Android Studio, ML Kit, Cloudflare Workers tier gratis,
+dan Gemini API tier gratis (tanpa kartu kredit).
+
+## Cara build APK (Android Studio)
+
+1. Buka folder project ini di Android Studio (Open).
+2. Pastikan **Gradle JDK 17**: Settings → Build, Execution, Deployment →
+   Build Tools → Gradle → Gradle JDK → pilih JDK 17.
+3. Tunggu Gradle sync selesai (butuh internet untuk unduh dependency).
+4. Sambungkan HP (USB debugging) lalu Run, atau Build → Build APK(s)
+   untuk membuat file APK.
+5. Saat pertama membuka aplikasi, izinkan **izin kamera**.
+
+Aplikasi langsung bisa dimainkan tanpa Worker (kartu offline).
+Untuk kartu AI, deploy Worker dulu (di bawah), lalu isi URL-nya di
+aplikasi lewat menu **PENGATURAN**.
+
+## Cara deploy Worker + kunci Gemini gratis
+
+1. Buat kunci Gemini gratis di **Google AI Studio**
+   (https://aistudio.google.com/apikey): masuk dengan akun Google,
+   klik *Create API key*. Tidak perlu kartu kredit.
+   **Jangan kirim kunci itu lewat chat** — kunci hanya dimasukkan
+   ke Cloudflare sebagai secret di langkah 3.
+2. Masuk folder `cloudflare-worker`, lalu login dan deploy:
+
+   ```
+   cd cloudflare-worker
+   npx wrangler login
+   npx wrangler deploy
+   ```
+
+3. Simpan kunci sebagai secret (wrangler akan meminta tempel kuncinya):
+
+   ```
+   npx wrangler secret put GEMINI_API_KEY
+   ```
+
+4. Catat alamat Worker dari hasil deploy, contoh
+   `https://meowdex-api.namamu.workers.dev`, lalu isi di aplikasi
+   menu **PENGATURAN** → SIMPAN.
+5. Cek sehat: buka alamat Worker di browser, harus muncul JSON `ok: true`.
+
+Detail Worker ada di `cloudflare-worker/README.md`.
+
+## Catatan tier gratis & batasan
+
+- Gemini tier gratis punya **kuota harian** (ratusan request/hari untuk
+  Flash-Lite, cukup untuk main). Kuota habis = request ditolak sampai
+  reset, **bukan ditagih**, karena tidak ada metode pembayaran.
+  Aplikasi otomatis memakai kartu fallback saat itu.
+- Di tier gratis, foto yang dikirim **dapat dipakai Google untuk
+  melatih model mereka**. Foto kucing jalanan aman; jangan foto
+  yang bersifat pribadi.
+- Dugaan ras dari AI **bukan kepastian**: kucing kampung hampir selalu
+  "Kucing Domestik", dan ras murni pun bisa meleset. Anggap saja
+  kartu game, bukan sertifikat silsilah.
+- Foto koleksi tersimpan lokal di HP (Room + file internal),
+  tidak diunggah ke mana-mana selain foto terkompresi ke Worker
+  saat identifikasi.
+
+## Struktur
+
+- `app/` — Android Kotlin + Jetpack Compose + CameraX + ML Kit + Room
+  (package `com.marva.meowdex`)
+- `cloudflare-worker/` — Worker API identifikasi (tanpa database)
