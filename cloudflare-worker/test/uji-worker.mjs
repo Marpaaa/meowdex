@@ -21,10 +21,10 @@ globalThis.fetch = async (url, opsi) => {
             text: JSON.stringify({
               ras_dugaan: "British Shorthair",
               keyakinan: "72%",
-              ciri: "Bulu abu tebal, pipi bulat.",
-              sifat: "Tenang dan mandiri.",
-              fakta: "Ras ini menginspirasi kucing Cheshire.",
-              kelangkaan: "epik",
+              ciri: "Thick grey fur, round cheeks.",
+              sifat: "Calm and independent.",
+              fakta: "This breed inspired the Cheshire Cat.",
+              kelangkaan: "epic",
             }),
           }],
         },
@@ -49,7 +49,7 @@ res = await worker.fetch(new Request("https://x.workers.dev/identifikasi", {
 const kartu = await res.json();
 cek("POST /identifikasi 200", res.status === 200);
 cek("ras terbaca", kartu.ras_dugaan === "British Shorthair");
-cek("kelangkaan dinormalisasi", kartu.kelangkaan === "Epik");
+cek("kelangkaan dinormalisasi", kartu.kelangkaan === "Epic");
 cek("kunci dikirim via header, bukan URL",
   panggilanTerakhir.opsi.headers["x-goog-api-key"] === env.GEMINI_API_KEY &&
   !panggilanTerakhir.url.includes(env.GEMINI_API_KEY));
@@ -82,8 +82,8 @@ cek("Gemini 429 -> 502 fallback", res.status === 502);
 // 7. Parser JSON tahan markdown
 cek("ambilJsonDariTeks tahan ```json",
   ambilJsonDariTeks('```json\n{"ras_dugaan":"Persia"}\n```').ras_dugaan === "Persia");
-cek("normalisasi kelangkaan aneh -> Umum",
-  normalisasiKartu({ kelangkaan: "Mitos" }).kelangkaan === "Umum");
+cek("normalisasi kelangkaan aneh -> Common",
+  normalisasiKartu({ kelangkaan: "Mythic" }).kelangkaan === "Common");
 
 // 8. Rute tidak dikenal -> 404
 res = await worker.fetch(new Request("https://x.workers.dev/ngawur"), env);

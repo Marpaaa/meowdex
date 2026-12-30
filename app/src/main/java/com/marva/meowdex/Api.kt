@@ -37,12 +37,12 @@ object Pengaturan {
 object ApiKucing {
 
     fun fallback(): InfoKucing = InfoKucing(
-        ras = "Kucing Domestik",
+        ras = "Domestic Cat",
         keyakinan = "—",
-        ciri = "Kucing kampung/rumahan yang tangguh dan adaptif.",
-        sifat = "Mandiri, penasaran, dan jago berburu.",
-        fakta = "Kucing bisa tidur 12–16 jam sehari untuk menghemat energi berburu.",
-        kelangkaan = "Umum",
+        ciri = "A tough, adaptable street or house cat.",
+        sifat = "Independent, curious, and a skilled hunter.",
+        fakta = "Cats sleep 12-16 hours a day to save energy for hunting.",
+        kelangkaan = "Common",
         sumber = "fallback"
     )
 
@@ -73,12 +73,12 @@ object ApiKucing {
                 val teks = koneksi.inputStream.bufferedReader().use { it.readText() }
                 val j = JSONObject(teks)
                 InfoKucing(
-                    ras = j.optString("ras_dugaan", "Kucing Domestik"),
+                    ras = j.optString("ras_dugaan", "Domestic Cat"),
                     keyakinan = j.optString("keyakinan", "—"),
                     ciri = j.optString("ciri", ""),
                     sifat = j.optString("sifat", ""),
                     fakta = j.optString("fakta", ""),
-                    kelangkaan = j.optString("kelangkaan", "Umum"),
+                    kelangkaan = j.optString("kelangkaan", "Common"),
                     sumber = "ai"
                 )
             } catch (e: Exception) {

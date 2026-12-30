@@ -56,9 +56,9 @@ object AturanGame {
     const val BONUS_QUEST = 30
 
     fun xpKelangkaan(kelangkaan: String): Int = when (kelangkaan.lowercase()) {
-        "legendaris" -> 100
-        "epik" -> 50
-        "langka" -> 25
+        "legendary" -> 100
+        "epic" -> 50
+        "rare" -> 25
         else -> 10
     }
 

@@ -21,7 +21,7 @@ sebagai JSON. Tanpa database.
 3. `npx wrangler deploy`
 4. `npx wrangler secret put GEMINI_API_KEY` lalu tempel kuncinya saat diminta.
 5. Isi alamat Worker (contoh `https://meowdex-api.namamu.workers.dev`)
-   di aplikasi MeowDex menu PENGATURAN.
+   di aplikasi MeowDex menu SETTINGS.
 
 Model diatur lewat var `GEMINI_MODEL` di `wrangler.toml`
 (bawaan `gemini-2.5-flash-lite`).

@@ -114,7 +114,7 @@ private fun AplikasiMeowDex() {
     ) { diberikan ->
         izinKamera = diberikan
         if (diberikan) layar = Layar.KAMERA
-        else pesan = "Izin kamera ditolak. MeowDex butuh kamera buat foto kucing!"
+        else pesan = "Camera permission denied. MeowDex needs the camera to snap cats!"
     }
 
     fun bukaKamera() {
@@ -130,7 +130,7 @@ private fun AplikasiMeowDex() {
             if (!kucing) {
                 memproses = false
                 layar = Layar.BERANDA
-                pesan = "Hmm... itu bukan kucing! Quest belum bertambah. Coba cari kucing beneran di luar sana!"
+                pesan = "Hmm... that's not a cat! Quest progress unchanged. Go find a real cat out there!"
                 return@launch
             }
             val info = ApiKucing.identifikasi(context, bitmap) ?: ApiKucing.fallback()
@@ -160,7 +160,7 @@ private fun AplikasiMeowDex() {
 
     Box(Modifier.fillMaxSize().background(Pixel.Latar)) {
         Column(Modifier.fillMaxSize()) {
-            KepalaPixel("MEOWDEX", "Quest Kucing Pixel — keluar rumah, tangkap kucing!")
+            KepalaPixel("MEOWDEX", "Pixel Cat Quest — go outside, catch cats!")
             Box(Modifier.weight(1f)) {
                 when (layar) {
                     Layar.BERANDA -> LayarBeranda(
@@ -205,8 +205,8 @@ private fun AplikasiMeowDex() {
                         Spacer(Modifier.height(12.dp))
                         CircularProgressIndicator(color = Pixel.Sedang)
                         Spacer(Modifier.height(12.dp))
-                        TeksPixel("Memeriksa... kucing bukan ya?", tebal = true)
-                        TeksPixel("ML Kit + AI lagi bekerja", ukuran = 12)
+                        TeksPixel("Checking... is that a cat?", tebal = true)
+                        TeksPixel("ML Kit + AI at work", ukuran = 12)
                     }
                 }
             }
@@ -247,7 +247,7 @@ private fun LayarBeranda(
                 BarXp(AturanGame.progresLevel(totalXp))
                 Spacer(Modifier.height(6.dp))
                 TeksPixel(
-                    "Koleksi: ${daftar.size} kucing   Streak: $streak hari",
+                    "Collection: ${daftar.size} cats   Streak: $streak days",
                     ukuran = 12
                 )
             }
@@ -255,9 +255,9 @@ private fun LayarBeranda(
         Spacer(Modifier.height(14.dp))
         KotakPixel(Modifier.fillMaxWidth()) {
             Column {
-                TeksPixel("QUEST HARI INI", tebal = true, warna = Pixel.Merah)
+                TeksPixel("TODAY'S QUEST", tebal = true, warna = Pixel.Merah)
                 Spacer(Modifier.height(6.dp))
-                TeksPixel("Foto ${AturanGame.TARGET_QUEST} kucing di luar rumah!")
+                TeksPixel("Snap ${AturanGame.TARGET_QUEST} cats outside!")
                 Spacer(Modifier.height(8.dp))
                 Row {
                     repeat(AturanGame.TARGET_QUEST) { i ->
@@ -279,8 +279,8 @@ private fun LayarBeranda(
                 }
                 Spacer(Modifier.height(8.dp))
                 TeksPixel(
-                    if (questSelesai) "Quest selesai! Bonus +${AturanGame.BONUS_QUEST} XP sudah masuk. Besok quest baru!"
-                    else "Selesai = bonus +${AturanGame.BONUS_QUEST} XP",
+                    if (questSelesai) "Quest complete! Bonus +${AturanGame.BONUS_QUEST} XP added. New quest tomorrow!"
+                    else "Complete it for a +${AturanGame.BONUS_QUEST} XP bonus",
                     ukuran = 12
                 )
             }
@@ -290,12 +290,12 @@ private fun LayarBeranda(
             KotakPixel(Modifier.fillMaxWidth()) { TeksPixel(pesan) }
         }
         Spacer(Modifier.height(18.dp))
-        TombolPixel("📷  FOTO KUCING!", Modifier.fillMaxWidth(), warna = Pixel.Merah) { onKamera() }
+        TombolPixel("📷  SNAP A CAT!", Modifier.fillMaxWidth(), warna = Pixel.Merah) { onKamera() }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth()) {
-            TombolPixel("KOLEKSI", Modifier.weight(1f)) { onKoleksi() }
+            TombolPixel("COLLECTION", Modifier.weight(1f)) { onKoleksi() }
             Spacer(Modifier.size(10.dp))
-            TombolPixel("PENGATURAN", Modifier.weight(1f), warna = Pixel.Biru) { onPengaturan() }
+            TombolPixel("SETTINGS", Modifier.weight(1f), warna = Pixel.Biru) { onPengaturan() }
         }
     }
 }
@@ -310,7 +310,7 @@ private fun LayarKamera(onFoto: (Bitmap) -> Unit, onBatal: () -> Unit) {
 
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         KotakPixel(Modifier.fillMaxWidth()) {
-            TeksPixel("Arahkan ke kucing, lalu jepret! ML Kit akan memastikan itu kucing.")
+            TeksPixel("Point at a cat and snap! ML Kit will make sure it's really a cat.")
         }
         Spacer(Modifier.height(12.dp))
         Box(
@@ -348,7 +348,7 @@ private fun LayarKamera(onFoto: (Bitmap) -> Unit, onBatal: () -> Unit) {
         }
         Spacer(Modifier.height(12.dp))
         TombolPixel(
-            if (menjepret) "MENJEPRET..." else "● JEPRET!",
+            if (menjepret) "SNAPPING..." else "● SNAP!",
             Modifier.fillMaxWidth(),
             warna = Pixel.Merah,
             aktif = !menjepret && imageCapture != null
@@ -365,7 +365,7 @@ private fun LayarKamera(onFoto: (Bitmap) -> Unit, onBatal: () -> Unit) {
             }
         }
         Spacer(Modifier.height(10.dp))
-        TombolPixel("BATAL", Modifier.fillMaxWidth(), warna = Pixel.Sedang) { onBatal() }
+        TombolPixel("CANCEL", Modifier.fillMaxWidth(), warna = Pixel.Sedang) { onBatal() }
     }
 }
 
@@ -435,7 +435,7 @@ private fun FotoKucing(jalur: String, modifier: Modifier = Modifier) {
     if (bitmap != null) {
         Image(
             bitmap = bitmap.asImageBitmap(),
-            contentDescription = "Foto kucing",
+            contentDescription = "Cat photo",
             contentScale = ContentScale.Crop,
             modifier = modifier
         )
@@ -464,17 +464,17 @@ private fun KartuKucing(t: Tangkapan) {
                 LencanaKelangkaan(t.kelangkaan)
             }
             if (t.keyakinan.isNotBlank() && t.keyakinan != "—") {
-                TeksPixel("Keyakinan AI: ${t.keyakinan}", ukuran = 12)
+                TeksPixel("AI confidence: ${t.keyakinan}", ukuran = 12)
             }
             Spacer(Modifier.height(8.dp))
-            TeksPixel("CIRI: ${t.ciri}")
+            TeksPixel("TRAITS: ${t.ciri}")
             Spacer(Modifier.height(4.dp))
-            TeksPixel("SIFAT: ${t.sifat}")
+            TeksPixel("PERSONALITY: ${t.sifat}")
             Spacer(Modifier.height(4.dp))
-            TeksPixel("FAKTA: ${t.fakta}")
+            TeksPixel("FUN FACT: ${t.fakta}")
             Spacer(Modifier.height(8.dp))
             TeksPixel(
-                "+${t.xp} XP" + if (t.sumber == "fallback") "  (kartu offline)" else "",
+                "+${t.xp} XP" + if (t.sumber == "fallback") "  (offline card)" else "",
                 tebal = true, warna = Pixel.Merah
             )
         }
@@ -510,13 +510,13 @@ private fun LayarHasil(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         if (kedip) {
-            TeksPixel("★ TERTANGKAP! ★", ukuran = 26, tebal = true, warna = Pixel.Merah)
+            TeksPixel("★ CAUGHT! ★", ukuran = 26, tebal = true, warna = Pixel.Merah)
         } else {
             Spacer(Modifier.height(32.dp))
         }
         if (bonus) {
             Spacer(Modifier.height(4.dp))
-            TeksPixel("QUEST SELESAI! BONUS +${AturanGame.BONUS_QUEST} XP", tebal = true, warna = Pixel.Sedang)
+            TeksPixel("QUEST COMPLETE! BONUS +${AturanGame.BONUS_QUEST} XP", tebal = true, warna = Pixel.Sedang)
         }
         Spacer(Modifier.height(12.dp))
         AnimatedVisibility(
@@ -528,12 +528,12 @@ private fun LayarHasil(
             }
         }
         Spacer(Modifier.height(16.dp))
-        TombolPixel("FOTO LAGI", Modifier.fillMaxWidth(), warna = Pixel.Merah) { onKameraLagi() }
+        TombolPixel("SNAP ANOTHER", Modifier.fillMaxWidth(), warna = Pixel.Merah) { onKameraLagi() }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth()) {
-            TombolPixel("KOLEKSI", Modifier.weight(1f)) { onKoleksi() }
+            TombolPixel("COLLECTION", Modifier.weight(1f)) { onKoleksi() }
             Spacer(Modifier.size(10.dp))
-            TombolPixel("BERANDA", Modifier.weight(1f), warna = Pixel.Biru) { onBeranda() }
+            TombolPixel("HOME", Modifier.weight(1f), warna = Pixel.Biru) { onBeranda() }
         }
     }
 }
@@ -545,15 +545,15 @@ private fun LayarKoleksi(
     onKembali: () -> Unit
 ) {
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        TeksPixel("KOLEKSI KUCING (${daftar.size})", ukuran = 18, tebal = true)
+        TeksPixel("CAT COLLECTION (${daftar.size})", ukuran = 18, tebal = true)
         Spacer(Modifier.height(10.dp))
         if (daftar.isEmpty()) {
             KotakPixel(Modifier.fillMaxWidth()) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     SpriteKucing()
                     Spacer(Modifier.height(8.dp))
-                    TeksPixel("Belum ada kucing tertangkap.")
-                    TeksPixel("Keluar rumah dan selesaikan quest pertamamu!", ukuran = 12)
+                    TeksPixel("No cats caught yet.")
+                    TeksPixel("Head outside and finish your first quest!", ukuran = 12)
                 }
             }
         } else {
@@ -581,24 +581,24 @@ private fun LayarKoleksi(
             }
         }
         Spacer(Modifier.height(12.dp))
-        TombolPixel("KEMBALI", Modifier.fillMaxWidth()) { onKembali() }
+        TombolPixel("BACK", Modifier.fillMaxWidth()) { onKembali() }
     }
 }
 
 @Composable
 private fun LayarDetail(t: Tangkapan, onKembali: () -> Unit) {
     val tanggal = remember(t.waktu) {
-        SimpleDateFormat("d MMM yyyy, HH:mm", Locale("in", "ID")).format(Date(t.waktu))
+        SimpleDateFormat("d MMM yyyy, HH:mm", Locale.US).format(Date(t.waktu))
     }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
     ) {
-        TeksPixel("KUCING #${t.id}", ukuran = 18, tebal = true)
-        TeksPixel("Tertangkap: $tanggal", ukuran = 12)
+        TeksPixel("CAT #${t.id}", ukuran = 18, tebal = true)
+        TeksPixel("Caught: $tanggal", ukuran = 12)
         Spacer(Modifier.height(10.dp))
         KartuKucing(t)
         Spacer(Modifier.height(14.dp))
-        TombolPixel("KEMBALI KE KOLEKSI", Modifier.fillMaxWidth()) { onKembali() }
+        TombolPixel("BACK TO COLLECTION", Modifier.fillMaxWidth()) { onKembali() }
     }
 }
 
@@ -611,16 +611,16 @@ private fun LayarPengaturan(onKembali: () -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
     ) {
-        TeksPixel("PENGATURAN", ukuran = 18, tebal = true)
+        TeksPixel("SETTINGS", ukuran = 18, tebal = true)
         Spacer(Modifier.height(12.dp))
         KotakPixel(Modifier.fillMaxWidth()) {
             Column {
                 TeksPixel("URL CLOUDFLARE WORKER", tebal = true)
                 Spacer(Modifier.height(6.dp))
                 TeksPixel(
-                    "Isi dengan alamat Worker sesudah deploy, contoh: " +
-                        "https://meowdex-api.namamu.workers.dev. " +
-                        "Kosongkan bila belum deploy — kartu offline tetap jalan.",
+                    "Paste your Worker address after deploying, e.g. " +
+                        "https://meowdex-api.yourname.workers.dev. " +
+                        "Leave empty if not deployed yet — offline cards still work.",
                     ukuran = 12
                 )
                 Spacer(Modifier.height(10.dp))
@@ -628,21 +628,21 @@ private fun LayarPengaturan(onKembali: () -> Unit) {
                     value = url,
                     onValueChange = { url = it; tersimpan = false },
                     singleLine = true,
-                    label = { Text("URL Worker") },
+                    label = { Text("Worker URL") },
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(10.dp))
-                TombolPixel("SIMPAN", Modifier.fillMaxWidth()) {
+                TombolPixel("SAVE", Modifier.fillMaxWidth()) {
                     Pengaturan.simpanUrlWorker(context, url)
                     tersimpan = true
                 }
                 if (tersimpan) {
                     Spacer(Modifier.height(8.dp))
-                    TeksPixel("Tersimpan! Quest berikutnya pakai AI.", tebal = true, warna = Pixel.Sedang)
+                    TeksPixel("Saved! Your next quest will use AI.", tebal = true, warna = Pixel.Sedang)
                 }
             }
         }
         Spacer(Modifier.height(14.dp))
-        TombolPixel("KEMBALI", Modifier.fillMaxWidth(), warna = Pixel.Biru) { onKembali() }
+        TombolPixel("BACK", Modifier.fillMaxWidth(), warna = Pixel.Biru) { onKembali() }
     }
 }

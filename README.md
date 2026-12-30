@@ -7,14 +7,16 @@ Game Android bertema pixel retro: keluar rumah, selesaikan quest harian
   Bukan kucing = tidak dihitung, ada pesan pixel-nya.
 - Sesudah terdeteksi kucing, foto terkompresi dikirim ke **Cloudflare Worker**
   yang bertanya ke **Gemini Flash-Lite** (tier gratis): dugaan ras, ciri, sifat,
-  fakta, dan kelangkaan ala game (Umum/Langka/Epik/Legendaris).
+  fakta, dan kelangkaan ala game (Common/Rare/Epic/Legendary).
 - Kartu koleksi muncul dengan animasi "TERTANGKAP!", tersimpan di Room
   (foto, tanggal, info, XP). Ada halaman Koleksi, detail kartu,
   XP + level + streak hari, dan bonus XP saat quest selesai.
 - Worker belum diatur / offline / kuota gratis habis? Kartu fallback
-  "Kucing Domestik" tetap tersimpan dan quest tetap dihitung.
+  "Domestic Cat" tetap tersimpan dan quest tetap dihitung.
 - Tema pixel Game Boy: palet hijau krem, kotak dialog berbingkai ganda,
   tombol kotak, sprite kucing digambar dengan kode. Tanpa aset berhak cipta.
+
+Teks di dalam aplikasi dan kartu AI memakai Bahasa Inggris.
 
 Semua gratis: Android Studio, ML Kit, Cloudflare Workers tier gratis,
 dan Gemini API tier gratis (tanpa kartu kredit).
@@ -31,7 +33,7 @@ dan Gemini API tier gratis (tanpa kartu kredit).
 
 Aplikasi langsung bisa dimainkan tanpa Worker (kartu offline).
 Untuk kartu AI, deploy Worker dulu (di bawah), lalu isi URL-nya di
-aplikasi lewat menu **PENGATURAN**.
+aplikasi lewat menu **SETTINGS**.
 
 ## Cara deploy Worker + kunci Gemini gratis
 
@@ -56,7 +58,7 @@ aplikasi lewat menu **PENGATURAN**.
 
 4. Catat alamat Worker dari hasil deploy, contoh
    `https://meowdex-api.namamu.workers.dev`, lalu isi di aplikasi
-   menu **PENGATURAN** → SIMPAN.
+   menu **SETTINGS** → SIMPAN.
 5. Cek sehat: buka alamat Worker di browser, harus muncul JSON `ok: true`.
 
 Detail Worker ada di `cloudflare-worker/README.md`.
@@ -71,7 +73,7 @@ Detail Worker ada di `cloudflare-worker/README.md`.
   melatih model mereka**. Foto kucing jalanan aman; jangan foto
   yang bersifat pribadi.
 - Dugaan ras dari AI **bukan kepastian**: kucing kampung hampir selalu
-  "Kucing Domestik", dan ras murni pun bisa meleset. Anggap saja
+  "Domestic Cat", dan ras murni pun bisa meleset. Anggap saja
   kartu game, bukan sertifikat silsilah.
 - Foto koleksi tersimpan lokal di HP (Room + file internal),
   tidak diunggah ke mana-mana selain foto terkompresi ke Worker

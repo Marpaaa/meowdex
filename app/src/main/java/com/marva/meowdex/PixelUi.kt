@@ -158,9 +158,9 @@ fun SpriteKucing(modifier: Modifier = Modifier, skalaWarna: Color = Color(0xFFF0
 @Composable
 fun LencanaKelangkaan(kelangkaan: String) {
     val warna = when (kelangkaan.lowercase()) {
-        "legendaris" -> Pixel.Kuning
-        "epik" -> Color(0xFFA848C8)
-        "langka" -> Pixel.Biru
+        "legendary" -> Pixel.Kuning
+        "epic" -> Color(0xFFA848C8)
+        "rare" -> Pixel.Biru
         else -> Pixel.Terang
     }
     Box(
