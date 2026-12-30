@@ -20,8 +20,11 @@ sebagai JSON. Tanpa database.
 2. `npx wrangler login`
 3. `npx wrangler deploy`
 4. `npx wrangler secret put GEMINI_API_KEY` lalu tempel kuncinya saat diminta.
-5. Isi alamat Worker (contoh `https://meowdex-api.namamu.workers.dev`)
-   di aplikasi MeowDex menu SETTINGS.
+5. Alamat Worker bawaan sudah tertanam di APK
+   (`https://meowdex-api.spk-indah-logistik.workers.dev`), jadi langkah
+   ini hanya perlu bila alamat deploy-mu berbeda: isi alamat itu di
+   aplikasi MeowDex menu SETTINGS. Mengosongkan kolomnya lalu SAVE
+   mengembalikan aplikasi ke alamat bawaan.
 
 Model diatur lewat var `GEMINI_MODEL` di `wrangler.toml`
 (bawaan `gemini-2.5-flash-lite`).

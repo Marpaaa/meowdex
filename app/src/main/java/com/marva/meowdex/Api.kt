@@ -24,13 +24,25 @@ object Pengaturan {
     private const val PREF = "meowdex"
     private const val KUNCI_URL = "url_worker"
 
-    fun urlWorker(context: Context): String =
-        context.getSharedPreferences(PREF, Context.MODE_PRIVATE)
-            .getString(KUNCI_URL, "") ?: ""
+    /**
+     * Alamat publik Worker bawaan APK. Ini hanya URL, bukan kunci API:
+     * kunci Gemini tetap secret di Cloudflare dan tidak pernah masuk APK.
+     */
+    const val URL_WORKER_BAWAAN = "https://meowdex-api.spk-indah-logistik.workers.dev"
 
+    /** URL tersimpan di SETTINGS menang; belum ada/kosong = pakai bawaan. */
+    fun urlWorker(context: Context): String {
+        val tersimpan = context.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+            .getString(KUNCI_URL, "")?.trim()?.trimEnd('/') ?: ""
+        return tersimpan.ifBlank { URL_WORKER_BAWAAN }
+    }
+
+    /** Menyimpan kosong menghapus pilihan manual, jadi kembali ke bawaan. */
     fun simpanUrlWorker(context: Context, url: String) {
-        context.getSharedPreferences(PREF, Context.MODE_PRIVATE)
-            .edit().putString(KUNCI_URL, url.trim().trimEnd('/')).apply()
+        val bersih = url.trim().trimEnd('/')
+        val editor = context.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit()
+        if (bersih.isBlank()) editor.remove(KUNCI_URL) else editor.putString(KUNCI_URL, bersih)
+        editor.apply()
     }
 }
 

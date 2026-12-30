@@ -11,7 +11,11 @@ Game Android bertema pixel retro: keluar rumah, selesaikan quest harian
 - Kartu koleksi muncul dengan animasi "TERTANGKAP!", tersimpan di Room
   (foto, tanggal, info, XP). Ada halaman Koleksi, detail kartu,
   XP + level + streak hari, dan bonus XP saat quest selesai.
-- Worker belum diatur / offline / kuota gratis habis? Kartu fallback
+- Alamat Worker publik sudah **tertanam sebagai bawaan di APK**
+  (`https://meowdex-api.spk-indah-logistik.workers.dev`), jadi kartu AI
+  langsung jalan tanpa isi manual. Yang tertanam hanya URL publik,
+  **bukan kunci API** — kunci Gemini tetap secret di Cloudflare.
+- Offline / kuota gratis habis? Kartu fallback
   "Domestic Cat" tetap tersimpan dan quest tetap dihitung.
 - Tema pixel Game Boy: palet hijau krem, kotak dialog berbingkai ganda,
   tombol kotak, sprite kucing digambar dengan kode. Tanpa aset berhak cipta.
@@ -31,9 +35,11 @@ dan Gemini API tier gratis (tanpa kartu kredit).
    untuk membuat file APK.
 5. Saat pertama membuka aplikasi, izinkan **izin kamera**.
 
-Aplikasi langsung bisa dimainkan tanpa Worker (kartu offline).
-Untuk kartu AI, deploy Worker dulu (di bawah), lalu isi URL-nya di
-aplikasi lewat menu **SETTINGS**.
+Aplikasi langsung bisa dimainkan dan kartu AI langsung memakai alamat
+Worker bawaan yang tertanam di APK, jadi tidak perlu mengisi apa pun.
+Menu **SETTINGS** hanya untuk mengganti alamat Worker (misalnya deploy
+sendiri); mengosongkan kolomnya lalu SAVE mengembalikan aplikasi ke
+alamat bawaan.
 
 ## Cara deploy Worker + kunci Gemini gratis
 
@@ -56,9 +62,10 @@ aplikasi lewat menu **SETTINGS**.
    npx wrangler secret put GEMINI_API_KEY
    ```
 
-4. Catat alamat Worker dari hasil deploy, contoh
-   `https://meowdex-api.namamu.workers.dev`, lalu isi di aplikasi
-   menu **SETTINGS** → SIMPAN.
+4. Bila alamat hasil deploy berbeda dari bawaan APK, isi alamat itu
+   di aplikasi menu **SETTINGS** → SAVE. Bila sama, tidak perlu
+   mengisi apa pun. Mengosongkan kolom SETTINGS lalu SAVE selalu
+   mengembalikan aplikasi ke alamat bawaan.
 5. Cek sehat: buka alamat Worker di browser, harus muncul JSON `ok: true`.
 
 Detail Worker ada di `cloudflare-worker/README.md`.

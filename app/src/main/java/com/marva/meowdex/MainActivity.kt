@@ -618,9 +618,10 @@ private fun LayarPengaturan(onKembali: () -> Unit) {
                 TeksPixel("URL CLOUDFLARE WORKER", tebal = true)
                 Spacer(Modifier.height(6.dp))
                 TeksPixel(
-                    "Paste your Worker address after deploying, e.g. " +
-                        "https://meowdex-api.yourname.workers.dev. " +
-                        "Leave empty if not deployed yet — offline cards still work.",
+                    "The built-in Worker address is already planted in the app, " +
+                        "so AI cards work right away. Change it only if you deploy " +
+                        "your own Worker. Clear the field and save to return to the " +
+                        "built-in address.",
                     ukuran = 12
                 )
                 Spacer(Modifier.height(10.dp))
@@ -638,7 +639,11 @@ private fun LayarPengaturan(onKembali: () -> Unit) {
                 }
                 if (tersimpan) {
                     Spacer(Modifier.height(8.dp))
-                    TeksPixel("Saved! Your next quest will use AI.", tebal = true, warna = Pixel.Sedang)
+                    TeksPixel(
+                        if (url.isBlank()) "Saved! Back to the built-in Worker."
+                        else "Saved! Your next quest will use AI.",
+                        tebal = true, warna = Pixel.Sedang
+                    )
                 }
             }
         }
