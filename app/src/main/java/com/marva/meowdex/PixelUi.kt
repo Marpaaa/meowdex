@@ -1,6 +1,6 @@
 package com.marva.meowdex
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,24 +17,27 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Palet retro Game Boy / Pokemon generasi awal.
+// Palet mengikuti maskot kucing belang tiga: badan putih, kuping cokelat
+// dan oranye, pipi merah muda, garis luar hitam. Rasa dialog Pokemon:
+// latar krem hangat, kotak berbingkai hitam tebal, aksen oranye.
 object Pixel {
-    val Gelap = Color(0xFF0F380F)
-    val Sedang = Color(0xFF306230)
-    val Terang = Color(0xFF8BAC0F)
-    val Latar = Color(0xFFE0F8D0)
-    val Krem = Color(0xFFF8F8E8)
-    val Merah = Color(0xFFD82800)
-    val Kuning = Color(0xFFF8C800)
-    val Biru = Color(0xFF2850A8)
+    val Gelap = Color(0xFF1A1512)   // garis luar hitam maskot
+    val Sedang = Color(0xFF784927)  // cokelat kuping
+    val Terang = Color(0xFFEF9C99)  // merah muda pipi
+    val Latar = Color(0xFFFFF1DE)   // krem hangat
+    val Krem = Color(0xFFFFFDF8)    // putih badan
+    val Merah = Color(0xFFD96C00)   // oranye kuping, digelapkan agar terbaca
+    val Kuning = Color(0xFFF09450)  // oranye kuping asli maskot
+    val Biru = Color(0xFF5C3A21)    // cokelat tua
 }
 
 /** Kotak dialog pixel berbingkai ganda, sudut kotak tanpa membulat. */
@@ -88,11 +91,16 @@ fun TombolPixel(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center
     ) {
-        TeksPixel(teks, ukuran = 15, warna = Pixel.Krem, tebal = true)
+        TeksPixel(
+            teks,
+            ukuran = 15,
+            warna = if (aktif) Pixel.Krem else Pixel.Gelap,
+            tebal = true
+        )
     }
 }
 
-/** Bar XP pixel: 10 kotak, terisi sesuai progres. */
+/** Bar XP pixel: 10 kotak oranye, terisi sesuai progres. */
 @Composable
 fun BarXp(progres: Float, modifier: Modifier = Modifier) {
     Row(modifier) {
@@ -109,59 +117,35 @@ fun BarXp(progres: Float, modifier: Modifier = Modifier) {
     }
 }
 
-// Sprite kucing pixel digambar dengan kode (bukan aset berhak cipta).
-// . = kosong, # = gelap, o = oranye, w = putih, p = pink
-private val SPRITE_KUCING = listOf(
-    "..##..........##..",
-    ".#oo#........#oo#.",
-    ".#opo#......#opo#.",
-    ".#ooo######ooo#...",
-    "..#oooooooooo#....",
-    ".#oooooooooooo#...",
-    "#oo##oooooo##oo#..",
-    "#oo##oooooo##oo#..",
-    "#oooooooooooooo#..",
-    ".#ooowwwwwwooo#...",
-    "..#owwpwwpwwwo#...",
-    "...#owwwwwwwwo#...",
-    "....##########....",
-    "..##..........##.."
-)
-
+/**
+ * Maskot kucing belang tiga pixel kiriman Marva
+ * (res/drawable-nodpi/kucing_maskot.png). FilterQuality.None menjaga
+ * pixelnya tetap tajam saat diperbesar, tidak buram.
+ */
 @Composable
-fun SpriteKucing(modifier: Modifier = Modifier, skalaWarna: Color = Color(0xFFF0A030)) {
-    Canvas(modifier.size(144.dp)) {
-        val baris = SPRITE_KUCING.size
-        val kolom = SPRITE_KUCING.maxOf { it.length }
-        val sel = minOf(size.width / kolom, size.height / baris)
-        SPRITE_KUCING.forEachIndexed { y, garis ->
-            garis.forEachIndexed { x, c ->
-                val warna = when (c) {
-                    '#' -> Pixel.Gelap
-                    'o' -> skalaWarna
-                    'w' -> Pixel.Krem
-                    'p' -> Color(0xFFF080A0)
-                    else -> null
-                }
-                if (warna != null) {
-                    drawRect(
-                        color = warna,
-                        topLeft = Offset(x * sel, y * sel),
-                        size = Size(sel + 1f, sel + 1f)
-                    )
-                }
-            }
-        }
-    }
+fun SpriteKucing(modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(R.drawable.kucing_maskot),
+        contentDescription = "MeowDex mascot cat",
+        contentScale = ContentScale.Fit,
+        filterQuality = FilterQuality.None,
+        modifier = modifier.size(width = 144.dp, height = 180.dp)
+    )
 }
 
 @Composable
 fun LencanaKelangkaan(kelangkaan: String) {
     val warna = when (kelangkaan.lowercase()) {
-        "legendary" -> Pixel.Kuning
+        "legendary" -> Color(0xFFF8C800)
         "epic" -> Color(0xFFA848C8)
-        "rare" -> Pixel.Biru
+        "rare" -> Color(0xFF2850A8)
         else -> Pixel.Terang
+    }
+    // Lencana terang (Common pink, Legendary kuning) memakai teks gelap
+    // agar tetap terbaca; Epic/Rare memakai teks krem.
+    val warnaTeks = when (kelangkaan.lowercase()) {
+        "epic", "rare" -> Pixel.Krem
+        else -> Pixel.Gelap
     }
     Box(
         Modifier
@@ -169,7 +153,7 @@ fun LencanaKelangkaan(kelangkaan: String) {
             .border(2.dp, Pixel.Gelap)
             .padding(horizontal = 8.dp, vertical = 3.dp)
     ) {
-        TeksPixel("★ ${kelangkaan.uppercase()}", ukuran = 11, warna = Pixel.Krem, tebal = true)
+        TeksPixel("★ ${kelangkaan.uppercase()}", ukuran = 11, warna = warnaTeks, tebal = true)
     }
 }
 
@@ -178,10 +162,11 @@ fun KepalaPixel(judul: String, sub: String) {
     Column(
         Modifier
             .fillMaxWidth()
-            .background(Pixel.Gelap)
+            .background(Pixel.Sedang)
+            .border(3.dp, Pixel.Gelap)
             .padding(16.dp)
     ) {
-        TeksPixel(judul, ukuran = 24, warna = Pixel.Latar, tebal = true)
+        TeksPixel(judul, ukuran = 24, warna = Pixel.Krem, tebal = true)
         Spacer(Modifier.height(2.dp))
         TeksPixel(sub, ukuran = 12, warna = Pixel.Terang)
     }

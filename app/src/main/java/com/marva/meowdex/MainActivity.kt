@@ -26,7 +26,9 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -117,6 +119,21 @@ private fun AplikasiMeowDex() {
         else pesan = "Camera permission denied. MeowDex needs the camera to snap cats!"
     }
 
+    fun hapusKoleksi(t: Tangkapan) {
+        // Kunci XP/quest/streak dulu: menghapus kartu tidak mengurangi
+        // hadiah yang sudah diberikan.
+        Statistik.amankan(context, daftar)
+        scope.launch {
+            withContext(Dispatchers.IO) {
+                dao.hapus(t)
+                try { File(t.jalurFoto).delete() } catch (e: Exception) { }
+            }
+            if (dipilih?.id == t.id) dipilih = null
+            if (layar == Layar.DETAIL) layar = Layar.KOLEKSI
+            pesan = "Cat #${t.id} deleted. Your XP and quest progress stay."
+        }
+    }
+
     fun bukaKamera() {
         if (izinKamera) layar = Layar.KAMERA
         else mintaIzin.launch(Manifest.permission.CAMERA)
@@ -135,7 +152,9 @@ private fun AplikasiMeowDex() {
             }
             val info = ApiKucing.identifikasi(context, bitmap) ?: ApiKucing.fallback()
             val jalur = simpanFoto(context, bitmap)
-            val hariIniSebelum = AturanGame.jumlahHariIni(daftar)
+            val hariIniSebelum = maxOf(
+                Statistik.questHariIni(context), AturanGame.jumlahHariIni(daftar)
+            )
             val xpDasar = AturanGame.xpKelangkaan(info.kelangkaan)
             val dapatBonus = hariIniSebelum + 1 == AturanGame.TARGET_QUEST
             val tangkapan = Tangkapan(
@@ -151,6 +170,7 @@ private fun AplikasiMeowDex() {
                 sumber = info.sumber
             )
             val id = withContext(Dispatchers.IO) { dao.tambah(tangkapan) }
+            Statistik.catatTangkapan(context, daftar, tangkapan.xp)
             hasilTerakhir = tangkapan.copy(id = id)
             bonusQuest = dapatBonus
             memproses = false
@@ -186,10 +206,15 @@ private fun AplikasiMeowDex() {
                     Layar.KOLEKSI -> LayarKoleksi(
                         daftar = daftar,
                         onPilih = { dipilih = it; layar = Layar.DETAIL },
+                        onHapus = { hapusKoleksi(it) },
                         onKembali = { layar = Layar.BERANDA }
                     )
                     Layar.DETAIL -> dipilih?.let { t ->
-                        LayarDetail(t = t, onKembali = { layar = Layar.KOLEKSI })
+                        LayarDetail(
+                            t = t,
+                            onHapus = { hapusKoleksi(t) },
+                            onKembali = { layar = Layar.KOLEKSI }
+                        )
                     }
                     Layar.PENGATURAN -> LayarPengaturan(
                         onKembali = { layar = Layar.BERANDA }
@@ -222,10 +247,13 @@ private fun LayarBeranda(
     onKoleksi: () -> Unit,
     onPengaturan: () -> Unit
 ) {
-    val totalXp = daftar.sumOf { it.xp }
+    val context = LocalContext.current
+    val totalXp = maxOf(Statistik.xp(context), daftar.sumOf { it.xp })
     val level = AturanGame.levelDariXp(totalXp)
-    val hariIni = AturanGame.jumlahHariIni(daftar)
-    val streak = AturanGame.streakHari(daftar)
+    val hariIni = maxOf(Statistik.questHariIni(context), AturanGame.jumlahHariIni(daftar))
+    val streak = AturanGame.streakDariHari(
+        Statistik.hariAktif(context) + AturanGame.hariAktifDari(daftar)
+    )
     val questSelesai = hariIni >= AturanGame.TARGET_QUEST
 
     Column(
@@ -518,6 +546,8 @@ private fun LayarHasil(
             Spacer(Modifier.height(4.dp))
             TeksPixel("QUEST COMPLETE! BONUS +${AturanGame.BONUS_QUEST} XP", tebal = true, warna = Pixel.Sedang)
         }
+        Spacer(Modifier.height(8.dp))
+        SpriteKucing(Modifier.size(width = 96.dp, height = 120.dp))
         Spacer(Modifier.height(12.dp))
         AnimatedVisibility(
             visible = tampil,
@@ -538,12 +568,15 @@ private fun LayarHasil(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun LayarKoleksi(
     daftar: List<Tangkapan>,
     onPilih: (Tangkapan) -> Unit,
+    onHapus: (Tangkapan) -> Unit,
     onKembali: () -> Unit
 ) {
+    var mauHapus by remember { mutableStateOf<Tangkapan?>(null) }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         TeksPixel("CAT COLLECTION (${daftar.size})", ukuran = 18, tebal = true)
         Spacer(Modifier.height(10.dp))
@@ -566,7 +599,10 @@ private fun LayarKoleksi(
                 items(daftar, key = { it.id }) { t ->
                     Column(
                         Modifier.background(Pixel.Krem).border(3.dp, Pixel.Gelap)
-                            .clickable { onPilih(t) }.padding(8.dp)
+                            .combinedClickable(
+                                onClick = { onPilih(t) },
+                                onLongClick = { mauHapus = t }
+                            ).padding(8.dp)
                     ) {
                         FotoKucing(
                             t.jalurFoto,
@@ -581,12 +617,48 @@ private fun LayarKoleksi(
             }
         }
         Spacer(Modifier.height(12.dp))
+        TeksPixel("Tap a card to open it. Long-press to delete.", ukuran = 12)
+        Spacer(Modifier.height(8.dp))
         TombolPixel("BACK", Modifier.fillMaxWidth()) { onKembali() }
+    }
+    mauHapus?.let { t ->
+        DialogHapus(
+            t = t,
+            onBatal = { mauHapus = null },
+            onHapus = { mauHapus = null; onHapus(t) }
+        )
     }
 }
 
 @Composable
-private fun LayarDetail(t: Tangkapan, onKembali: () -> Unit) {
+private fun DialogHapus(t: Tangkapan, onBatal: () -> Unit, onHapus: () -> Unit) {
+    Box(
+        Modifier.fillMaxSize().background(Pixel.Gelap.copy(alpha = 0.55f)).padding(24.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        KotakPixel(Modifier.fillMaxWidth()) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                SpriteKucing(Modifier.size(width = 72.dp, height = 90.dp))
+                Spacer(Modifier.height(8.dp))
+                TeksPixel("DELETE THIS CAT?", ukuran = 17, tebal = true, warna = Pixel.Merah)
+                Spacer(Modifier.height(8.dp))
+                TeksPixel(
+                    "#${t.id} ${t.ras} and its photo will be removed from " +
+                        "your collection. Your XP, level, streak, and today's " +
+                        "quest progress will not go down."
+                )
+                Spacer(Modifier.height(14.dp))
+                TombolPixel("DELETE", Modifier.fillMaxWidth(), warna = Pixel.Merah) { onHapus() }
+                Spacer(Modifier.height(10.dp))
+                TombolPixel("KEEP IT", Modifier.fillMaxWidth(), warna = Pixel.Sedang) { onBatal() }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LayarDetail(t: Tangkapan, onHapus: () -> Unit, onKembali: () -> Unit) {
+    var mauHapus by remember { mutableStateOf(false) }
     val tanggal = remember(t.waktu) {
         SimpleDateFormat("d MMM yyyy, HH:mm", Locale.US).format(Date(t.waktu))
     }
@@ -598,7 +670,18 @@ private fun LayarDetail(t: Tangkapan, onKembali: () -> Unit) {
         Spacer(Modifier.height(10.dp))
         KartuKucing(t)
         Spacer(Modifier.height(14.dp))
+        TombolPixel("DELETE FROM COLLECTION", Modifier.fillMaxWidth(), warna = Pixel.Merah) {
+            mauHapus = true
+        }
+        Spacer(Modifier.height(10.dp))
         TombolPixel("BACK TO COLLECTION", Modifier.fillMaxWidth()) { onKembali() }
+    }
+    if (mauHapus) {
+        DialogHapus(
+            t = t,
+            onBatal = { mauHapus = false },
+            onHapus = { mauHapus = false; onHapus() }
+        )
     }
 }
 

@@ -15,10 +15,15 @@ Game Android bertema pixel retro: keluar rumah, selesaikan quest harian
   (`https://meowdex-api.spk-indah-logistik.workers.dev`), jadi kartu AI
   langsung jalan tanpa isi manual. Yang tertanam hanya URL publik,
   **bukan kunci API** — kunci Gemini tetap secret di Cloudflare.
+- Koleksi bisa dihapus (tombol DELETE di detail kartu atau tekan lama
+  kartu di grid, dengan konfirmasi): kartu dan file fotonya hilang,
+  tetapi XP, level, streak, dan progres quest hari itu tidak turun.
+- Ikon aplikasi di launcher memakai maskot kucing belang tiga yang sama.
 - Offline / kuota gratis habis? Kartu fallback
   "Domestic Cat" tetap tersimpan dan quest tetap dihitung.
-- Tema pixel Game Boy: palet hijau krem, kotak dialog berbingkai ganda,
-  tombol kotak, sprite kucing digambar dengan kode. Tanpa aset berhak cipta.
+- Tema pixel ala Pokemon mengikuti maskot kucing belang tiga: latar krem
+  hangat, aksen oranye kuping, cokelat, merah muda pipi, kotak dialog
+  berbingkai hitam ganda, tombol kotak oranye/cokelat, bar XP oranye.
 
 Teks di dalam aplikasi dan kartu AI memakai Bahasa Inggris.
 
