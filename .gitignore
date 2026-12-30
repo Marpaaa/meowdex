@@ -1,0 +1,11 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+captures/
+node_modules/
+.wrangler/
+.dev.vars
+*.keystore
